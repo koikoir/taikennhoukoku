@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>デイサービス体験報告書ジェネレーター</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* デバイスに依存しない標準的なフォントファミリーの設定 */
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+        }
+        /* スムーズなスクロール */
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- ヘッダー -->
+        <header class="bg-emerald-600 text-white py-6 px-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-center">デイサービス体験報告書ジェネレーター</h1>
+            <p class="text-center mt-2 text-emerald-100">入力項目を埋めるだけで、報告書のテキストを自動生成します。</p>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="p-6 md:p-8 space-y-8">
+            
+            <!-- 1. バイタル -->
+            <section class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-bold text-emerald-700 mb-4 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                    バイタル
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="temp" class="block text-gray-700 font-semibold mb-2">体温 (℃)</label>
+                        <input type="number" id="temp" step="0.1" placeholder="例: 36.5" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">血圧 (mmHg)</label>
+                        <div class="flex items-center space-x-2">
+                            <input type="number" id="bpHigh" placeholder="最高" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors">
+                            <span class="text-xl text-gray-500">/</span>
+                            <input type="number" id="bpLow" placeholder="最低" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="pulse" class="block text-gray-700 font-semibold mb-2">脈拍 (回/分)</label>
+                        <input type="number" id="pulse" placeholder="例: 70" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 食事内容 -->
+            <section class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-bold text-emerald-700 mb-4">食事内容</h2>
+                <label for="meal" class="block text-gray-700 mb-2">摂取割合や特記事項（箇条書きやメモでも可）</label>
+                <div class="relative">
+                    <textarea id="meal" rows="2" placeholder="例: 全量摂取。むせ込みなし" class="w-full px-4 py-3 pb-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors resize-y"></textarea>
+                    <button onclick="enhanceText('meal')" class="absolute bottom-3 right-3 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 text-sm py-1.5 px-4 rounded-full shadow-sm transition-colors flex items-center">
+                        <span id="meal-spinner" class="hidden mr-1">⏳</span>✨ AI推敲
+                    </button>
+                </div>
+            </section>
+
+            <!-- 3. 活動内容 - 訓練 -->
+            <section class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-bold text-emerald-700 mb-4">活動内容（訓練）※複数選択可</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="training" value="平行棒訓練" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">平行棒訓練</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="training" value="集団体操" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">集団体操</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="training" value="屋外歩行訓練" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">屋外歩行訓練</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="training" value="ボール・ゴム体操" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">ボール・ゴム体操</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="training" value="ストレッチ体操" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">ストレッチ体操</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="training" value="マシーン訓練" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">マシーン訓練</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 4. 活動内容 - レクレーション -->
+            <section class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-bold text-emerald-700 mb-4">活動内容（レクリエーション）※複数選択可</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="脳トレ" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">脳トレ</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="数字盤" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">数字盤</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="塗り絵" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">塗り絵</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="トランプ" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">トランプ</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="囲碁" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">囲碁</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="将棋" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">将棋</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="麻雀" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">麻雀</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-emerald-50 transition-colors">
+                        <input type="checkbox" name="rec" value="外出活動" class="w-6 h-6 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500">
+                        <span class="text-lg">外出活動</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 5. コミュニケーションの様子 -->
+            <section class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-bold text-emerald-700 mb-4">コミュニケーションの様子</h2>
+                <div class="relative">
+                    <textarea id="comm" rows="3" placeholder="例: 隣の席のご利用者様と笑顔で会話されており、積極的にスタッフにも話しかけてくださいました。" class="w-full px-4 py-3 pb-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors resize-y"></textarea>
+                    <button onclick="enhanceText('comm')" class="absolute bottom-3 right-3 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 text-sm py-1.5 px-4 rounded-full shadow-sm transition-colors flex items-center">
+                        <span id="comm-spinner" class="hidden mr-1">⏳</span>✨ AI推敲
+                    </button>
+                </div>
+            </section>
+
+            <!-- 6. その他の特記事項 -->
+            <section class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-xl font-bold text-emerald-700 mb-4">その他の特記事項</h2>
+                <div class="relative">
+                    <textarea id="other" rows="3" placeholder="例: お風呂上がりに少しお疲れの様子が見られましたが、水分補給後に回復されました。" class="w-full px-4 py-3 pb-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-lg transition-colors resize-y"></textarea>
+                    <button onclick="enhanceText('other')" class="absolute bottom-3 right-3 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700 text-sm py-1.5 px-4 rounded-full shadow-sm transition-colors flex items-center">
+                        <span id="other-spinner" class="hidden mr-1">⏳</span>✨ AI推敲
+                    </button>
+                </div>
+            </section>
+
+            <!-- 生成ボタン -->
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-6 pt-4">
+                <button onclick="generateReport()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg transform transition hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-gray-300 w-full md:w-auto">
+                    定型文で2種類作成
+                </button>
+                <button onclick="generateAIReport()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-4 px-8 rounded-full text-lg shadow-lg transform transition hover:scale-105 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-300 w-full md:w-auto flex justify-center items-center">
+                    <span id="ai-spinner" class="hidden mr-2">⏳</span>✨ AIで2種類の報告書を作成
+                </button>
+            </div>
+            
+            <!-- エラーメッセージ表示用 -->
+            <div id="errorMsg" class="hidden text-red-600 text-center font-bold mt-4"></div>
+
+            <!-- 出力エリア -->
+            <div id="outputSection" class="pt-8 border-t border-gray-200 hidden space-y-8">
+                <!-- ご家族向け出力 -->
+                <div>
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <span class="text-emerald-600 mr-2">👨‍👩‍👧</span>ご家族向け
+                        </h2>
+                        <div class="relative">
+                            <button onclick="copyToClipboard('outputFamily', 'copyMsgFamily')" class="flex items-center bg-gray-800 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                コピーする
+                            </button>
+                            <span id="copyMsgFamily" class="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-sm py-1 px-3 rounded hidden opacity-90 whitespace-nowrap">
+                                コピーしました！
+                            </span>
+                        </div>
+                    </div>
+                    <textarea id="outputFamily" rows="8" class="w-full px-5 py-4 rounded-xl border-2 border-emerald-500 bg-white text-gray-800 text-lg leading-relaxed focus:outline-none resize-y" readonly></textarea>
+                </div>
+
+                <!-- ケアマネ向け出力 -->
+                <div>
+                    <div class="flex justify-between items-end mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                            <span class="text-blue-600 mr-2">📋</span>ケアマネージャー向け
+                        </h2>
+                        <div class="relative">
+                            <button onclick="copyToClipboard('outputCareManager', 'copyMsgCareManager')" class="flex items-center bg-gray-800 hover:bg-gray-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                コピーする
+                            </button>
+                            <span id="copyMsgCareManager" class="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-sm py-1 px-3 rounded hidden opacity-90 whitespace-nowrap">
+                                コピーしました！
+                            </span>
+                        </div>
+                    </div>
+                    <textarea id="outputCareManager" rows="8" class="w-full px-5 py-4 rounded-xl border-2 border-blue-500 bg-white text-gray-800 text-lg leading-relaxed focus:outline-none resize-y" readonly></textarea>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- JavaScript処理 -->
+    <script>
+        const apiKey = ""; // ランタイム環境から提供されます
+
+        // 指数バックオフを用いたAPI呼び出し
+        async function fetchWithRetry(url, options, retries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        // Gemini API呼び出しラッパー
+        async function callGemini(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }]
+            };
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            const data = await fetchWithRetry(url, options);
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }
+
+        // テキスト推敲機能
+        async function enhanceText(elementId) {
+            const textArea = document.getElementById(elementId);
+            const text = textArea.value.trim();
+            if (!text) {
+                alert("テキストを入力してから推敲ボタンを押してください。");
+                return;
+            }
+
+            const spinner = document.getElementById(`${elementId}-spinner`);
+            const btn = spinner.parentElement;
+            
+            try {
+                btn.disabled = true;
+                spinner.classList.remove('hidden');
+                
+                const fieldName = elementId === 'meal' ? '食事の様子' : elementId === 'comm' ? 'コミュニケーションの様子' : 'その他の特記事項';
+                const prompt = `以下の短いメモ書きは、デイサービスを利用された方の「${fieldName}」に関する記録です。これを、ご家族向けの体験利用報告書に記載するための、丁寧で温かみのある自然な日本語の文章（1〜2文程度）にリライトしてください。元の意味を変えずに、介護スタッフとして適切な表現にしてください。余計な説明やマークダウンは省き、推敲後の文章のみを出力してください。\n\nメモ：${text}`;
+                
+                const enhancedText = await callGemini(prompt);
+                if (enhancedText) {
+                    textArea.value = enhancedText.trim();
+                }
+            } catch (error) {
+                console.error("推敲エラー:", error);
+                alert("AIによる文章の推敲に失敗しました。少し時間をおいてから再度お試しください。");
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        }
+
+        // AIを使った報告書生成機能
+        async function generateAIReport() {
+            const temp = document.getElementById('temp').value;
+            const bpHigh = document.getElementById('bpHigh').value;
+            const bpLow = document.getElementById('bpLow').value;
+            const pulse = document.getElementById('pulse').value;
+            const meal = document.getElementById('meal').value.trim();
+
+            const trainings = Array.from(document.querySelectorAll('input[name="training"]:checked')).map(cb => cb.value);
+            const recs = Array.from(document.querySelectorAll('input[name="rec"]:checked')).map(cb => cb.value);
+
+            const comm = document.getElementById('comm').value.trim();
+            const other = document.getElementById('other').value.trim();
+
+            let dataSummary = `
+- 体温: ${temp ? temp + '度' : '未入力'}
+- 血圧: ${bpHigh || '-'}/${bpLow || '-'}
+- 脈拍: ${pulse || '未入力'}
+- 食事の様子: ${meal || '特になし'}
+- 参加した訓練: ${trainings.length > 0 ? trainings.join('、') : '特になし'}
+- 参加したレクリエーション: ${recs.length > 0 ? recs.join('、') : '特になし'}
+- コミュニケーションの様子: ${comm || '特になし'}
+- その他の特記事項: ${other || '特になし'}
+            `;
+
+            // ご家族向けプロンプト
+            const promptFamily = `あなたはプロの介護スタッフです。以下のデイサービス体験利用者の本日のデータを元に、ご家族に宛てた「体験利用報告書」の文章を作成してください。
+
+データ:
+${dataSummary}
+
+条件:
+- 読んでいて安心できるような、温かみがあり丁寧な文体にしてください。
+- 以下の構成で自然に繋がった文章を作成してください：
+  1. 冒頭の挨拶（本日の体験利用に対する感謝）
+  2. バイタルの状態
+  3. 食事の様子
+  4. 活動（訓練・レクリエーション）の様子と取り組み姿勢
+  5. コミュニケーションやその他の様子
+  6. 結びの挨拶（またのご利用をお待ちしておりますという気持ち）
+- 「未入力」や「特になし」となっている項目は不自然にならないよう文章から省略してください。
+- 出力はプレーンテキストのみとし、マークダウン記号は一切使用しないでください。`;
+
+            // ケアマネージャー向けプロンプト
+            const promptCareManager = `あなたはプロの介護スタッフです。以下のデイサービス体験利用者の本日のデータを元に、紹介元である担当ケアマネージャーに宛てた「体験利用報告書」の文章を作成してください。
+
+データ:
+${dataSummary}
+
+条件:
+- 客観的かつ専門的な視点（ADL、利用意欲、他者交流など）を取り入れた、簡潔で丁寧なビジネス・専門職向けの文体にしてください。
+- 以下の構成で作成してください：
+  1. 冒頭の挨拶（ご紹介のお礼と体験利用完了の報告。宛名は「ご担当ケアマネージャー様」等で構いません）
+  2. バイタル・食事の状況（客観的事実として記載）
+  3. 活動（訓練・レク）への参加意欲や身体状況
+  4. コミュニケーション状況や特記事項
+  5. 結びの挨拶（今後の連携・ご契約に向けたお願いなど）
+- 「未入力」や「特になし」となっている項目は不自然にならないよう文章から省略してください。
+- 出力はプレーンテキストのみとし、マークダウン記号は一切使用しないでください。`;
+
+            const btn = document.querySelector('button[onclick="generateAIReport()"]');
+            const spinner = document.getElementById('ai-spinner');
+            const errorMsg = document.getElementById('errorMsg');
+            
+            try {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                spinner.classList.remove('hidden');
+                errorMsg.classList.add('hidden');
+                
+                // 2つのAPIリクエストを並列で実行
+                const [aiReportFamily, aiReportCareManager] = await Promise.all([
+                    callGemini(promptFamily),
+                    callGemini(promptCareManager)
+                ]);
+                
+                if (aiReportFamily && aiReportCareManager) {
+                    document.getElementById('outputFamily').value = aiReportFamily.trim();
+                    document.getElementById('outputCareManager').value = aiReportCareManager.trim();
+                    
+                    const outputSection = document.getElementById('outputSection');
+                    outputSection.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                }
+            } catch (error) {
+                console.error("レポート生成エラー:", error);
+                errorMsg.textContent = "AIによる報告書の自動生成に失敗しました。少し時間をおいてから再度お試しください。";
+                errorMsg.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                spinner.classList.add('hidden');
+            }
+        }
+
+        function generateReport() {
+            // 各入力項目の値を取得
+            const temp = document.getElementById('temp').value;
+            const bpHigh = document.getElementById('bpHigh').value;
+            const bpLow = document.getElementById('bpLow').value;
+            const pulse = document.getElementById('pulse').value;
+            const meal = document.getElementById('meal').value.trim();
+
+            const trainings = Array.from(document.querySelectorAll('input[name="training"]:checked')).map(cb => cb.value);
+            const recs = Array.from(document.querySelectorAll('input[name="rec"]:checked')).map(cb => cb.value);
+
+            const comm = document.getElementById('comm').value.trim();
+            const other = document.getElementById('other').value.trim();
+
+            // 共通パーツの生成
+            let vitalParts = [];
+            if (temp) vitalParts.push(`体温${temp}度`);
+            if (bpHigh || bpLow) vitalParts.push(`血圧${bpHigh || '-'}/${bpLow || '-'}`);
+            if (pulse) vitalParts.push(`脈拍${pulse}`);
+            const vitalText = vitalParts.length > 0 ? `${vitalParts.join('、')}` : "";
+
+            // --- ご家族向け 定型文 ---
+            let reportFamily = "本日はデイサービスの体験利用にご参加いただき、誠にありがとうございました。\n本日のご様子をご報告いたします。\n\n";
+            if (vitalText) reportFamily += `来所時のバイタルは、${vitalText}で安定しておられました。\n`;
+            if (meal) reportFamily += `昼食については、${meal}の様子でした。\n`;
+            if (trainings.length > 0) reportFamily += `${trainings.join('、')}などの訓練を実施し、身体機能の維持・向上に努めました。\n`;
+            if (recs.length > 0) reportFamily += `午後のレクリエーションでは${recs.join('、')}に参加され、取り組まれていました。\n`;
+            if (comm) {
+                let commText = comm;
+                if (!commText.endsWith('。')) commText += '。';
+                reportFamily += `コミュニケーションの様子として、${commText}\n`;
+            }
+            if (other) {
+                let otherText = other;
+                if (!otherText.endsWith('。')) otherText += '。';
+                reportFamily += `その他、${otherText}\n`;
+            }
+            reportFamily += "\nまたのご利用をスタッフ一同、心よりお待ちしております。";
+
+            // --- ケアマネ向け 定型文 ---
+            let reportCare = "平素より大変お世話になっております。\n本日、ご紹介いただきました〇〇様の体験利用が無事に終了いたしましたので、ご報告申し上げます。\n\n";
+            if (vitalText) reportCare += `【バイタル】\n来所時：${vitalText}\n\n`;
+            if (meal) reportCare += `【食事】\n${meal}\n\n`;
+            if (trainings.length > 0 || recs.length > 0) {
+                reportCare += `【活動状況】\n`;
+                if (trainings.length > 0) reportCare += `機能訓練：${trainings.join('、')}を実施しました。\n`;
+                if (recs.length > 0) reportCare += `レクリエーション：${recs.join('、')}に参加されました。\n`;
+                reportCare += `\n`;
+            }
+            if (comm || other) {
+                reportCare += `【特記事項・ご様子】\n`;
+                if (comm) reportCare += `${comm}\n`;
+                if (other) reportCare += `${other}\n`;
+                reportCare += `\n`;
+            }
+            reportCare += "引き続き、正式利用に向けてご検討いただけますと幸いです。\nご査収のほど、よろしくお願い申し上げます。";
+
+            // テキストエリアにセットして表示領域を展開
+            document.getElementById('outputFamily').value = reportFamily;
+            document.getElementById('outputCareManager').value = reportCare;
+            
+            const outputSection = document.getElementById('outputSection');
+            outputSection.classList.remove('hidden');
+
+            setTimeout(() => {
+                outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function copyToClipboard(targetId, msgId) {
+            const outputArea = document.getElementById(targetId);
+            outputArea.select();
+            outputArea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                
+                const copyMsg = document.getElementById(msgId);
+                copyMsg.classList.remove('hidden');
+                setTimeout(() => {
+                    copyMsg.classList.add('hidden');
+                }, 2000);
+            } catch (err) {
+                console.error('クリップボードへのコピーに失敗しました', err);
+                alert('コピーに失敗しました。お手数ですが手動でコピーしてください。');
+            }
+        }
+    </script>
+</body>
+</html>
